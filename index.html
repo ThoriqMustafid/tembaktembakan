@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SOAP'S REDEMPTION - Tactical Survival Shooter</title>
+    <!-- Modern high-tech military font (Barlow Condensed) and body font (Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Red/Green flash overlays for taking damage or healing -->
+    <div id="damageIndicator"></div>
+
+    <!-- Toggle sound during game -->
+    <button class="sound-toggle-btn" id="soundToggle" title="Toggle Sound Synth">🔊</button>
+
+    <!-- Browser audio activator banner (needed for Web Audio API) -->
+    <div id="audioRequestBanner">
+        <span>⚠️ AUDIO OFFLINE (SECURITY ACTION REQUIRED)</span>
+        <button class="banner-btn" id="enableAudioBtn">INITIALIZE SFX</button>
+    </div>
+
+    <!-- Main Game Canvas -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- 1. MAIN MENU SCREEN -->
+    <div class="screen-overlay active" id="mainMenu">
+        <div class="glass-panel">
+            <h1 class="tactical-title">SOAP'S REDEMPTION</h1>
+            <p class="subtitle">TACTICAL SURVIVAL SIMULATION</p>
+            <div class="briefing-text">
+                <p>OPERATIVE: <span>Soap</span></p>
+                <p>STATUS: <span>STANDBY</span></p>
+                <br>
+                <p>TACTICAL DIRECTIVE: Secure the hot zone. Neutralize incoming waves of hostile combatants. If terminated, you will be thrown into the <span>Gulag</span> to fight a 1v1 trial for your redeployment. Succeed to respawn; fail and face permanent termination.</p>
+            </div>
+            
+            <p class="stat-label" style="margin-bottom: 8px;">ASSIGNED WEAPONS & TACTICAL LOADOUT</p>
+            <div class="loadout-list">
+                <div class="loadout-tag">M4 CARBINE</div>
+                <div class="loadout-tag">SEMTEX GRENADE</div>
+                <div class="loadout-tag">STIM PACK</div>
+            </div>
+
+            <button class="btn-deploy" id="btnDeploy">DEPLOY MISSION</button>
+        </div>
+    </div>
+
+    <!-- 2. GAME HUD (ACTIVE IN-GAME) -->
+    <div id="gameHud">
+        <!-- Top Stats Tracker -->
+        <div class="hud-top">
+            <div class="hud-panel">
+                <div>
+                    <span class="stat-label">OPERATIVE //</span>
+                    <span class="stat-value" id="hudPlayerName">SOAP</span>
+                </div>
+            </div>
+            <div class="hud-panel" style="gap: 20px;">
+                <div>
+                    <span class="stat-label">KILLS //</span>
+                    <span class="stat-value highlight" id="hudKills">0</span>
+                </div>
+                <div>
+                    <span class="stat-label">DEATHS //</span>
+                    <span class="stat-value" id="hudDeaths">0</span>
+                </div>
+                <div>
+                    <span class="stat-label">KDA //</span>
+                    <span class="stat-value highlight" id="hudKda">0.00</span>
+                </div>
+            </div>
+            <div class="hud-panel">
+                <div>
+                    <span class="stat-label">WAVE //</span>
+                    <span class="stat-value highlight" id="hudWave">1</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Health, Ammo, and Abilities -->
+        <div class="hud-bottom">
+            <!-- Health Monitor -->
+            <div class="hud-health-container">
+                <div class="health-header">
+                    <span>VITALS MONITOR</span>
+                    <span id="hudHpPercent">100%</span>
+                </div>
+                <div class="health-bar-bg">
+                    <div class="health-bar-fill" id="hudHealthFill"></div>
+                </div>
+            </div>
+
+            <!-- Weapon & Tactical slots -->
+            <div class="hud-actions">
+                <!-- Primary: M4 Carbine -->
+                <div class="action-card active" id="cardM4">
+                    <div class="action-name">M4 CARBINE</div>
+                    <div class="action-ammo" id="hudM4Ammo">30 / 120</div>
+                    <div class="keybind-indicator">L-CLICK</div>
+                </div>
+                <!-- Tactical: Semtex Grenade -->
+                <div class="action-card" id="cardSemtex">
+                    <div class="action-name">SEMTEX</div>
+                    <div class="action-ammo" id="hudSemtexCount">3</div>
+                    <div class="action-cooldown" id="cooldownSemtex">SEC</div>
+                    <div class="keybind-indicator">R-CLICK / SPACE</div>
+                </div>
+                <!-- Support: Stim Pack -->
+                <div class="action-card" id="cardStim">
+                    <div class="action-name">STIM</div>
+                    <div class="action-ammo" id="hudStimCount">2</div>
+                    <div class="action-cooldown" id="cooldownStim">SEC</div>
+                    <div class="keybind-indicator">KEY E / Q</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Encrypted Comms Chatter Panel (Dialogue System) -->
+    <div id="hudCommsPanel">
+        <div class="comms-header">
+            <span>COMMS // ENCRYPTED CHATTER</span>
+            <div class="comms-status-box">
+                <div class="soundwave">
+                    <div class="soundwave-bar"></div>
+                    <div class="soundwave-bar"></div>
+                    <div class="soundwave-bar"></div>
+                    <div class="soundwave-bar"></div>
+                </div>
+                <div class="comms-blinker"></div>
+                <span>LIVE</span>
+            </div>
+        </div>
+        <div class="speaker-tag price" id="commsSpeaker">[ CAPT. PRICE ]</div>
+        <div class="comms-text-box" id="commsText">Soap, this is Bravo Six. The LZ is hot, hold your ground while we navigate the airspace. ETA 60 seconds.</div>
+    </div>
+
+    <!-- 3. GULAG DUEL ALERT OVERLAY -->
+    <div class="screen-overlay" id="gulagScreen">
+        <div class="glass-panel" style="border-color: var(--tactical-red);">
+            <h1 class="tactical-title">GULAG TRIAL</h1>
+            <p class="gulag-subtitle">1V1 REDEPLOYMENT DUEL</p>
+            <div class="gulag-alert-box">
+                <p>OPERATIVE STATUS: <span>KIA // DETAINED</span></p>
+                <br>
+                <p>You have been captured and detained in the Gulag. Defeat the jailer combatant in single-combat to earn your redeployment. If you are defeated, the mission is terminated.</p>
+            </div>
+            <button class="btn-deploy" id="btnGulagStart" style="background: var(--tactical-red); border-color: rgba(255,255,255,0.15);">
+                ENTER ARENA
+            </button>
+        </div>
+    </div>
+
+    <!-- 4. FINAL MATCH REPORT (GAME OVER) -->
+    <div class="screen-overlay" id="matchReportScreen">
+        <div class="glass-panel">
+            <h1 class="tactical-title">MATCH REPORT</h1>
+            <p class="subtitle" style="color: #9ca3af; letter-spacing: 2px;">AFTER-ACTION CRITICAL LOG</p>
+            
+            <div class="match-report-grid">
+                <div class="report-item">
+                    <div class="report-label">OPERATIVE</div>
+                    <div class="report-value" id="repPlayerName">SOAP</div>
+                </div>
+                <div class="report-item">
+                    <div class="report-label">PRIMARY WEAPON</div>
+                    <div class="report-value" id="repWeapon">M4 CARBINE</div>
+                </div>
+                <div class="report-item">
+                    <div class="report-label">CONFIRMED KILLS</div>
+                    <div class="report-value highlight" id="repKills">0</div>
+                </div>
+                <div class="report-item">
+                    <div class="report-label">OPERATIVE DEATHS</div>
+                    <div class="report-value" id="repDeaths">0</div>
+                </div>
+                <div class="report-item" style="grid-column: span 2;">
+                    <div class="report-label">FINAL K/D RATIO</div>
+                    <div class="report-value highlight" id="repKda" style="font-size: 1.8rem; text-align: center; letter-spacing: 2px;">0.00</div>
+                </div>
+            </div>
+
+            <p class="redeploy-desc">Tactical analysis finalized. Mission outcome: <span id="repStatus" style="font-weight: bold; color: var(--tactical-red);">TERMINATED</span></p>
+
+            <button class="btn-deploy" id="btnRedeploy">REDEPLOY TO ZONE</button>
+        </div>
+    </div>
+
+    <!-- 5. MISSION ACCOMPLISHED (VICTORY SCREEN OVERLAY) -->
+    <div class="screen-overlay" id="victoryScreen">
+        <div class="glass-panel" style="border-color: var(--tactical-green-light);">
+            <h1 class="tactical-title" style="color: var(--tactical-green-light);">MISSION ACCOMPLISHED</h1>
+            <p class="subtitle" style="color: #cbd5e0; letter-spacing: 2px;">PERIMETER SECURED // EXTRACTION SUCCESSFUL</p>
+            
+            <div class="match-report-grid">
+                <div class="report-item">
+                    <div class="report-label">OPERATIVE</div>
+                    <div class="report-value" id="vicPlayerName">SOAP</div>
+                </div>
+                <div class="report-item">
+                    <div class="report-label">PRIMARY WEAPON</div>
+                    <div class="report-value" id="vicWeapon">M4 CARBINE</div>
+                </div>
+                <div class="report-item">
+                    <div class="report-label">CONFIRMED KILLS</div>
+                    <div class="report-value highlight" id="vicKills">0</div>
+                </div>
+                <div class="report-item">
+                    <div class="report-label">OPERATIVE DEATHS</div>
+                    <div class="report-value" id="vicDeaths">0</div>
+                </div>
+                <div class="report-item" style="grid-column: span 2;">
+                    <div class="report-label">FINAL K/D RATIO</div>
+                    <div class="report-value highlight" id="vicKda" style="font-size: 1.8rem; text-align: center; letter-spacing: 2px;">0.00</div>
+                </div>
+            </div>
+
+            <p class="redeploy-desc">Price: <span id="vicBriefing" style="color: #cbd5e0; font-style: italic;">"Good job, Soap. Bravo Six, heading home."</span></p>
+
+            <button class="btn-deploy" id="btnVictoryRedeploy">REDEPLOY TO ACTIVE ZONE</button>
+        </div>
+    </div>
+
+    <!-- Core Game Controller -->
+    <script src="script.js"></script>
+</body>
+</html>
