@@ -28,24 +28,118 @@
 
     <!-- 1. MAIN MENU SCREEN -->
     <div class="screen-overlay active" id="mainMenu">
-        <div class="glass-panel">
-            <h1 class="tactical-title">SOAP'S REDEMPTION</h1>
-            <p class="subtitle">TACTICAL SURVIVAL SIMULATION</p>
-            <div class="briefing-text">
-                <p>OPERATIVE: <span>Soap</span></p>
-                <p>STATUS: <span>STANDBY</span></p>
-                <br>
-                <p>TACTICAL DIRECTIVE: Secure the hot zone. Neutralize incoming waves of hostile combatants. If terminated, you will be thrown into the <span>Gulag</span> to fight a 1v1 trial for your redeployment. Succeed to respawn; fail and face permanent termination.</p>
-            </div>
-            
-            <p class="stat-label" style="margin-bottom: 8px;">ASSIGNED WEAPONS & TACTICAL LOADOUT</p>
-            <div class="loadout-list">
-                <div class="loadout-tag">M4 CARBINE</div>
-                <div class="loadout-tag">SEMTEX GRENADE</div>
-                <div class="loadout-tag">STIM PACK</div>
+        <div class="glass-panel main-menu-dashboard">
+            <div class="menu-header">
+                <div class="header-left">
+                    <span class="system-status"><span class="blinking-dot"></span> SECURE SAT-LINK // ONLINE</span>
+                    <h1 class="tactical-title" style="font-size: 2.8rem;">SOAP'S REDEMPTION</h1>
+                    <p class="subtitle" style="margin-bottom: 0;">TACTICAL SURVIVAL SIMULATION</p>
+                </div>
+                <div class="header-right">
+                    <div class="lat-long">LAT 34.0522° N // LONG 118.2437° W</div>
+                    <div class="sys-time" id="sysTime">00:00:00</div>
+                </div>
             </div>
 
-            <button class="btn-deploy" id="btnDeploy">DEPLOY MISSION</button>
+            <div class="dashboard-grid">
+                <!-- COLUMN 1: OPERATIVE & STATS -->
+                <div class="dashboard-col col-operative">
+                    <h3 class="col-title">OPERATIVE PROFILE</h3>
+                    <div class="input-container">
+                        <span class="stat-label" style="display: block; margin-bottom: 5px;">CALLSIGN KEYBIND</span>
+                        <input type="text" id="inputCallsign" value="SOAP" maxlength="12" class="tactical-input" placeholder="ENTER CODE...">
+                        <span class="input-accent"></span>
+                    </div>
+
+                    <div class="operative-stats">
+                        <div class="stat-box">
+                            <span class="stat-label">STATUS</span>
+                            <span class="stat-value text-green" style="font-family: var(--font-military); font-weight: bold;">READY</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">SESSION KILLS</span>
+                            <span class="stat-value highlight" id="menuLastKills" style="font-family: var(--font-military); font-weight: bold;">0</span>
+                        </div>
+                        <div class="stat-box">
+                            <span class="stat-label">SESSION DEATHS</span>
+                            <span class="stat-value" id="menuLastDeaths" style="font-family: var(--font-military); font-weight: bold;">0</span>
+                        </div>
+                    </div>
+
+                    <div class="deploy-container">
+                        <button class="btn-deploy" id="btnDeploy">DEPLOY MISSION</button>
+                        <p class="stat-label" style="margin-top: 8px; font-size: 0.65rem; text-align: center; text-transform: uppercase; letter-spacing: 0.5px;">SAT-LOCK ZONE // ACTIVE HOSTILES</p>
+                    </div>
+                </div>
+
+                <!-- COLUMN 2: CAMPAIGN INTEL -->
+                <div class="dashboard-col col-intel">
+                    <h3 class="col-title">MISSION INTEL</h3>
+                    <div class="briefing-container">
+                        <div class="briefing-text" id="menuBriefingText">
+                            Select a campaign chapter below to load the tactical parameters, threat assessments, and mission directive objectives.
+                        </div>
+                    </div>
+                    
+                    <h3 class="col-title" style="margin-top: 15px; margin-bottom: 8px;">OPERATION CHAPTERS</h3>
+                    <div class="stage-scroller">
+                        <div class="stage-item active" data-stage="1">
+                            <span class="stage-num">01</span>
+                            <span class="stage-name">PERIMETER BREACH</span>
+                        </div>
+                        <div class="stage-item" data-stage="2">
+                            <span class="stage-num">02</span>
+                            <span class="stage-name">FLANKING AMBUSH</span>
+                        </div>
+                        <div class="stage-item" data-stage="3">
+                            <span class="stage-num">03</span>
+                            <span class="stage-name">HEAVY JUGGERNAUT</span>
+                        </div>
+                        <div class="stage-item" data-stage="4">
+                            <span class="stage-num">04</span>
+                            <span class="stage-name">MORTAR VOLLEYS</span>
+                        </div>
+                        <div class="stage-item" data-stage="5">
+                            <span class="stage-num">05</span>
+                            <span class="stage-name">AC-130 AIRSPACE</span>
+                        </div>
+                        <div class="stage-item" data-stage="6">
+                            <span class="stage-num">06</span>
+                            <span class="stage-name">LZ FINAL STAND</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COLUMN 3: ARMORY & WEAPONRY -->
+                <div class="dashboard-col col-armory">
+                    <h3 class="col-title">ARMORY SPEC</h3>
+                    <div class="armory-selector">
+                        <div class="armory-tab active" data-item="m4">M4 CARBINE</div>
+                        <div class="armory-tab" data-item="semtex">SEMTEX</div>
+                        <div class="armory-tab" data-item="stim">STIM PACK</div>
+                    </div>
+
+                    <div class="armory-detail-card" id="armoryDetails">
+                        <h4 class="armory-item-name" id="armoryItemName">M4 CARBINE</h4>
+                        <p class="armory-item-desc" id="armoryItemDesc">Fully automatic assault rifle. High firepower and moderate recoil control. The standard-issue primary rifle for Soap's field ops.</p>
+                        
+                        <div class="armory-stats">
+                            <div class="armory-stat-row">
+                                <span class="stat-label">FIREPOWER // DPS</span>
+                                <div class="stat-bar"><div class="stat-bar-fill" id="armoryStat1" style="width: 75%;"></div></div>
+                            </div>
+                            <div class="armory-stat-row">
+                                <span class="stat-label">RANGE // VELOCITY</span>
+                                <div class="stat-bar"><div class="stat-bar-fill" id="armoryStat2" style="width: 60%;"></div></div>
+                            </div>
+                            <div class="armory-stat-row">
+                                <span class="stat-label">COOLDOWN // SPEED</span>
+                                <div class="stat-bar"><div class="stat-bar-fill" id="armoryStat3" style="width: 100%;"></div></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -79,6 +173,9 @@
                     <span class="stat-value highlight" id="hudWave">1</span>
                 </div>
             </div>
+            <button class="pause-trigger-btn" id="btnPauseGame" style="pointer-events: all;">
+                || PAUSE
+            </button>
         </div>
 
         <!-- Bottom Health, Ammo, and Abilities -->
@@ -222,6 +319,35 @@
             <p class="redeploy-desc">Price: <span id="vicBriefing" style="color: #cbd5e0; font-style: italic;">"Good job, Soap. Bravo Six, heading home."</span></p>
 
             <button class="btn-deploy" id="btnVictoryRedeploy">REDEPLOY TO ACTIVE ZONE</button>
+        </div>
+    </div>
+
+    <!-- 6. TACTICAL PAUSE OVERLAY -->
+    <div class="screen-overlay" id="pauseMenu">
+        <div class="glass-panel pause-dashboard">
+            <h1 class="tactical-title" style="color: var(--tactical-green-light);">SYSTEM PAUSED</h1>
+            <p class="subtitle" style="color: #cbd5e0; letter-spacing: 2px;">TACTICAL INTERRUPT STATUS</p>
+            
+            <div class="pause-status-panel">
+                <div class="stat-box">
+                    <span class="stat-label">CURRENT AREA OBJECTIVE</span>
+                    <span class="stat-value highlight" id="pauseWaveText" style="font-family: var(--font-military); font-weight: bold;">STAGE 1</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">CONFIRMED KILLS</span>
+                    <span class="stat-value highlight" id="pauseKillsText" style="font-family: var(--font-military); font-weight: bold;">0</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">CURRENT K/D RATIO</span>
+                    <span class="stat-value" id="pauseKdaText" style="font-family: var(--font-military); font-weight: bold;">0.00</span>
+                </div>
+            </div>
+
+            <div class="pause-actions">
+                <button class="btn-deploy" id="btnResume" style="margin-bottom: 5px;">RESUME SIMULATION</button>
+                <button class="btn-deploy" id="btnRestart" style="margin-bottom: 5px; background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.15);">RESTART MISSION</button>
+                <button class="btn-deploy" id="btnAbort" style="background: var(--tactical-red); border-color: rgba(255,255,255,0.15);">ABORT MISSION</button>
+            </div>
         </div>
     </div>
 
